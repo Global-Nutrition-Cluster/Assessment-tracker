@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Planning view – GNC Nutrition Assessment Tracker</title>
-  <meta name="description" content="Which SMART and Rapid SMART nutrition surveys are planned, ongoing or completed this year in each country, and whether they are funded.">
+  <title>Results – GNC Nutrition Assessment Tracker</title>
+  <meta name="description" content="Latest nutrition survey results by country (SMART and DHS): acute malnutrition, mortality, morbidity, stunting and more, with sources and confidence intervals.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%239CCB38%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,10 +12,19 @@
   <link rel="stylesheet" href="assets/vendor/leaflet-1.9.4/leaflet.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/main.css">
-  <!-- "Soft" look (owner's choice, 13 Nov 2026): grey page, white rounded blocks, no borders. -->
+  <link rel="stylesheet" href="assets/css/results.css">
+  <!-- "Soft" look (owner's choice, 13 Nov 2026): grey page, white rounded blocks, no borders. Loaded last. -->
   <link rel="stylesheet" href="assets/css/soft.css">
+  <script>
+    // Results is the home page since 8 Dec 2026; the Planning view moved to planning.html. Links shared before
+    // that pointed the home page at the Planning view (?status=planned, ?country=MLI): send them there.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.has('status') || q.has('country')) location.replace('planning.html' + location.search + location.hash);
+    })();
+  </script>
   <script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
-  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/results/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to the dashboard</a>
@@ -28,10 +37,9 @@
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="brand-name">Nutrition Assessment Tracker</span>
       </div>
-      <!-- Methodology and Data & downloads tabs will be added when those pages exist -->
       <nav class="site-nav" aria-label="Tracker sections">
-        <a href="./" aria-current="page">Planning view</a>
-        <a href="results.html">Results</a>
+        <a href="./" aria-current="page">Results</a>
+        <a href="planning.html">Planning view</a>
       </nav>
     </div>
   </header>
@@ -40,29 +48,42 @@
   <section class="page-title">
     <div class="wrap">
       <div>
-        <h1>Planning view</h1>
-        <p>Which SMART nutrition surveys are planned, ongoing or completed this year in each country, and whether they are funded.</p>
+        <h1>Results</h1>
+        <p>Latest nutrition survey results by country: acute malnutrition, mortality, morbidity and more.</p>
       </div>
-      <div class="data-asof">Data as of <strong id="data-date">…</strong></div>
+      <!-- HNRP switch (CLAUDE.md 11.4.2): only the HNRP countries of the current year, on the whole page -->
+      <button type="button" class="hnrp-switch" id="hnrp-switch" role="switch" aria-checked="false" disabled>
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-label">HNRP</span>
+      </button>
     </div>
   </section>
 
   <div class="content wrap" id="content" tabindex="-1">
-    <!-- KPI band -->
-    <section class="kpi-band" id="kpis" aria-label="Key figures"></section>
+    <!-- KPI tiles (11.4.4): fixed totals, they follow neither the indicator nor the source -->
+    <section class="kpi-band res-kpis" id="kpis" aria-label="Key figures"></section>
 
-    <!-- Map and survey list side by side (compact-layout test branch: no filters, timeline or matrix) -->
+    <!-- Indicator selector + Source toggle (CLAUDE.md 11.4.3), right above the map and the list they drive -->
+    <section class="res-controls" id="controls" aria-label="Indicator and source"></section>
+
+    <!-- Map and "Latest results by country" side by side (11.4.5 and 11.4.6) -->
     <section class="views">
-      <div class="card" id="map-card"></div>
-      <section class="card" id="list-card" aria-label="Survey list"></section>
+      <section class="card" id="map-card" aria-labelledby="map-title">
+        <div class="card-head"><h2 id="map-title">Map</h2></div>
+      </section>
+      <section class="card" id="rank-card" aria-labelledby="rank-title"></section>
     </section>
+
+    <!-- Country profile (11.4.8), shown when a country is chosen -->
+    <section class="card res-profile" id="profile" hidden aria-labelledby="profile-title" tabindex="-1"></section>
+
   </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
+      <span>Results come from published survey reports (SMART) and the DHS Program API. Values are shown as published.</span>
       <span>Global Nutrition Cluster · <a href="https://www.nutritioncluster.net">nutritioncluster.net</a></span>
-      <span>Assessment status is reported by country Nutrition Clusters. Start and end dates are indicative.</span>
     </div>
   </footer>
 </body>

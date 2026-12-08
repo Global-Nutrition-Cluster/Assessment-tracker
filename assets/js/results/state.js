@@ -1,5 +1,5 @@
 // Results page state <-> URL, so a view can be shared by link (CLAUDE.md 11.4).
-// Example: results.html?indicator=STUNT&source=dhs&hnrp=1#country=MLI
+// Example (home page): ?indicator=STUNT&source=dhs&hnrp=1#country=MLI
 // Values equal to the defaults are left out of the URL to keep links short.
 
 export const DEFAULTS = Object.freeze({

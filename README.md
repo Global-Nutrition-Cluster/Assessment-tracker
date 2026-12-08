@@ -1,8 +1,8 @@
 # GNC Nutrition Assessment Tracker
 
 A public dashboard of the Global Nutrition Cluster with two pages:
-- **Planning view** (`index.html`): which SMART and Rapid SMART surveys are planned, ongoing or completed this year in each country, and whether they are funded (map, survey list by country).
-- **Results** (`results.html`): the latest SMART and DHS results by country (map, "Latest results by country" list, country profiles).
+- **Planning view** (`planning.html`): which SMART and Rapid SMART surveys are planned, ongoing or completed this year in each country, and whether they are funded (map, survey list by country).
+- **Results** (`index.html`, the home page): the latest SMART and DHS results by country (map, "Latest results by country" list, country profiles with a CSV export of the chosen survey). `results.html` only redirects to it, so older links keep working.
 
 The site is static and published with GitHub Pages. The data comes from Google Sheets maintained by the GNC, from SMART report files in `data/results/reports/` and from the DHS Program API.
 
@@ -52,7 +52,7 @@ To publish a report, or to republish it after corrections in the workbook: on Gi
 ## Working on the code
 
 - `CLAUDE.md` is the technical brief: business rules, page specification, brand tokens.
-- Preview the site locally: `python -m http.server 8000` in the repository folder, then open http://localhost:8000 (opening `index.html` directly does not work because the page loads JSON files).
+- Preview the site locally: `python -m http.server 8000` in the repository folder, then open http://localhost:8000 (opening the HTML files directly does not work because the page loads JSON files).
 - Run the tests: `python -m unittest discover -s scripts/tests -v`, and the JavaScript checks: `python scripts/check_js.py` (needs Node.js). The **Tests** workflow runs both on every pull request.
 - Build the data from a local CSV: `python scripts/build_data.py --input my_export.csv`
 - Build the results from local CSVs: `python scripts/build_results.py --smart-results consolidation.csv --smart-surveys surveys.csv --indicators dashboard_indicators.csv --hnrp hnrp_countries.csv`
