@@ -11,7 +11,7 @@ import { createProfile } from './profile.js';
 import { readState, writeState } from './state.js';
 import { createControls } from './controls.js';
 import { createResultsKpis } from './kpis.js';
-import { escapeHtml } from '../format.js';
+import { escapeHtml, formatDate } from '../format.js';
 
 const app = { data: null, state: null, surveysById: null, indicators: null, countries: new Map(), scrollToProfile: false,
   updateControls: null, updateKpis: null, updateMap: null, updateRanked: null, updateProfile: null };
@@ -24,6 +24,7 @@ async function start() {
     return;
   }
 
+  showUpdateDate(app.data.meta?.updated_at);
   const indicators = selectorIndicators(app.data.indicators);
   app.indicators = new Map(app.data.indicators.map((i) => [i.key, i]));
   app.surveysById = indexSurveys(app.data.surveys);
@@ -175,3 +176,9 @@ function showError(error) {
 }
 
 start();
+
+/** "Data updated 8 Dec 2026" in the footer, from data/results/meta.json (nothing when meta is missing). */
+function showUpdateDate(updatedAt) {
+  const span = document.getElementById('data-updated');
+  if (span && updatedAt) span.textContent = ` Data updated ${formatDate(updatedAt.slice(0, 10))}.`;
+}
