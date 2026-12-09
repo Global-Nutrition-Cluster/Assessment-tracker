@@ -105,7 +105,7 @@ function nationalRow(row, indicator) {
   return `<tr>
     <td>${countryButton(row)}${sourceLine(v.source, year, 'National')}</td>
     <td class="c-value"><span class="rank-value">${formatValue(v.value, indicator.unit)}${unit}${pill}</span>${definition ? `<span class="sub">${escapeHtml(definition)}</span>` : ''}</td>
-    <td class="c-ci">${formatCi(v) || '<span class="mute">No CI published</span>'}</td>
+    <td class="c-ci">${formatCi(v) ? `<span class="ci-value">${formatCi(v)}</span>` : '<span class="mute">No CI published</span>'}</td>
     <td class="c-review"><span class="rev">As published</span></td>
   </tr>`;
 }

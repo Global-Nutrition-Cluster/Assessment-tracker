@@ -106,8 +106,28 @@
   display: inline-block; padding: 0 6px; border: 1px dashed #8A938D; border-radius: 3px;
   font-size: 11px; line-height: 17px; color: #4A544E; white-space: nowrap;
 }
+/* Phones: each row becomes a card (country · source · level, value and phase, definition, CI · review),
+   so nothing is cut off and the list never scrolls sideways. The whole card opens the country profile. */
 @media (max-width: 639px) {
-  .rank-tbl { min-width: 520px; }
+  #rank-card .table-scroll { overflow-x: hidden; }
+  .rank-tbl, .rank-tbl tbody { display: block; width: 100%; }
+  .rank-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rank-tbl tbody tr {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+    margin-bottom: 6px; padding: 10px 12px; border-radius: var(--soft-radius-small, 8px); background: var(--soft-row, var(--surface-alt));
+  }
+  .rank-tbl tbody tr:hover { background: #EEF0EC; }
+  .rank-tbl tbody td { display: block; padding: 0; background: none; border-radius: 0; }
+  .rank-tbl tbody td:first-child, .rank-tbl tbody td.c-value { grid-column: 1 / -1; }
+  .rank-tbl tbody td:empty { display: none; }
+  .rank-tbl .c-ci { font-size: 12px; color: var(--text-secondary); }
+  .rank-tbl .c-ci .ci-value::before { content: "95% CI "; }
+  .rank-tbl .c-review { align-self: center; }
+  .rank-country { font-size: 15px; }
+  .rank-country::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card is the target */
+  .rank-tbl tbody tr.rank-group { display: block; padding: 12px 0 4px; background: none; }
+  .rank-tbl tbody tr.rank-group th { display: block; padding: 0; }
+  .rank-tbl tbody tr:has(td.empty) { display: block; background: none; }
 }
 
 /* ---------- Country profile (CLAUDE.md 11.4.8) ---------- */
