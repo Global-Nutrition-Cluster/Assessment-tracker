@@ -348,5 +348,7 @@ body { font-size: 14px; }
 .tbl-grouped .sub-row td:first-child { padding-left: 26px; }
 .tbl-grouped .sub-row[hidden] { display: none; }
 .nested-place { color: var(--text-secondary); }
+.report-link { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px 0 -4px 2px; vertical-align: middle; color: var(--link); border-radius: 4px; }
+.report-link:hover { color: var(--link-hover); background: var(--surface-hover); }
 .tbl .st-label { white-space: normal; align-items: baseline; }
 .tbl .st-label::before { align-self: center; }   /* long labels wrap so the table keeps its width */

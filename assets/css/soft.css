@@ -84,7 +84,7 @@ body { background: var(--soft-page); }
 .brand img { mix-blend-mode: multiply; }
 /* Pills stay on one line; a long funding label may wrap (no sideways scrolling in the list) */
 .tbl .st-label { white-space: nowrap; }
-.tbl .fund { white-space: normal; border-radius: 10px; }
+.tbl .fund { white-space: nowrap; border-radius: 10px; }   /* one line since the Period column freed some room */
 .tbl td .sub { color: var(--text-muted); }
 .card-note, .kpi-sub, .map-disclaimer, .data-asof { color: var(--text-muted); }
 /* Narrower cell padding so the eight columns fit the half-width card from 1300 px */
