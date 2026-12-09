@@ -42,7 +42,7 @@ export function createResultsKpis(root) {
       tile('SMART', 'SMART surveys', smartSurveys.length,
         `${smartCountries.size} countries · ${number(smartValues)} values · ${yearRange(smartSurveys)}`),
       tile('DHS', 'DHS surveys', dhsSurveys.length, `Latest standard DHS, ${yearRange(dhsSurveys)}`),
-      tile('MICS', 'MICS surveys', '--', '', 'is-soon'),   // MICS results not available yet
+      tile('MICS', 'MICS surveys', '--', 'Not yet available', 'is-soon'),   // MICS results not available yet
     ].join('');
   };
 }
