@@ -1,4 +1,4 @@
-/* "Soft" look (owner's choice, 13 Nov 2026), loaded after main.css. Planning view now; Results view next.
+/* "Soft" look (owner's choice, 13 Nov 2026), loaded after main.css. Planning and Results views.
    No borders anywhere: a light grey page, white blocks with large rounded corners, and pills tinted with
    the status colour (dark text) instead of outlined labels. Removing the <link> to this file in a page
    brings back the older bordered look of main.css. */
@@ -93,7 +93,7 @@ body { background: var(--soft-page); }
 #list-card .tbl td:first-child, #list-card .tbl th:first-child .th, #list-card .tbl th:first-child button { padding-left: 10px; }
 #list-card .st-label { padding: 1px 7px; }
 
-/* ======================= Results page (results.html loads this file after results.css) ======================= */
+/* ======================= Results page (index.html loads this file after results.css) ======================= */
 
 /* Indicator selector: a white rounded field, no border; Source toggle: a white pill, active option GNC green */
 .res-controls .sel { border: 0; border-radius: 999px; background-color: #FFFFFF; padding-left: 16px; height: 38px; }

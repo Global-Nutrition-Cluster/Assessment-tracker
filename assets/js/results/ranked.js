@@ -6,6 +6,7 @@
 
 import { escapeHtml, shortCountry } from '../format.js';
 import { phaseOf, phasePill, formatValue, formatCi } from './figures.js';
+import { downloadCsv, today } from './csv.js';
 
 /**
  * @param {HTMLElement} root
@@ -134,11 +135,6 @@ function groupRow(label) {
 
 // --- CSV export -----------------------------------------------------------------------
 
-function csvCell(value) {
-  const text = value == null ? '' : String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 function exportCsv(view) {
   const ind = view.indicator;
   const { withData, noData } = splitRows(view.rows);
@@ -160,14 +156,5 @@ function exportCsv(view) {
   });
   noData.forEach((row) => lines.push([row.name, row.iso3, ind.label, 'No data']));
 
-  const text = lines.map((line) => line.map(csvCell).join(',')).join('\r\n');
-  // The BOM makes Excel open the accents (Côte d'Ivoire…) correctly
-  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `gnc-results-${ind.key.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadCsv(lines, `gnc-results-${ind.key.toLowerCase()}-${today()}.csv`);
 }

@@ -1,8 +1,8 @@
 // Country profile (CLAUDE.md 11.4.8): every survey and every value of one country, under the map.
-// Opened by a click on the map or the ranked list; shareable as results.html#country=MLI.
+// Opened by a click on the map or the ranked list; shareable as #country=MLI on the home page.
 //
 // Layout, from the first Mali and Niger mockups (CLAUDE.md 11.4.8):
-//   1. title, Copy link, Close (no "older than 3 years" banner since 13 Nov 2026: the age shows on the map legend only)
+//   1. title, Copy link, Export CSV (the results of the surveys chosen in "SMART results from"), Close (no "older than 3 years" banner since 13 Nov 2026: the age shows on the map legend only)
 //   2. survey cards side by side: SMART, then the most recent DHS (and MICS later), with their metadata
 //      (title, lead, data collection period, coverage, other population groups, report link); one row of
 //      4 cards is shown (SMART fill the places DHS and MICS leave), the others behind "Show all N surveys" (22 Nov 2026)
@@ -20,6 +20,7 @@
 import { escapeHtml } from '../format.js';
 import { phaseOf, phasePill, formatValue, formatCi } from './figures.js';
 import { flagImg } from './flags.js';
+import { downloadCsv, today } from './csv.js';
 
 const TABS = [
   { key: 'acute', label: 'Acute malnutrition', groups: ['Acute malnutrition', 'Overweight'] },
@@ -88,12 +89,14 @@ export function createProfile(root, { onClose }) {
   // allSurveys = the survey list unfolded
   const ui = { tab: 'acute', survey: null, allSurveys: false };
   let current = null; // { iso3, data, indicators }
+  let exported = null; // { surveys, label, file }: what Export CSV saves, set by draw()
 
   root.addEventListener('click', (event) => {
     const target = event.target.closest('button');
     if (!target) return;
     if (target.id === 'profile-close') onClose();
     else if (target.id === 'profile-copy') copyLink(target);
+    else if (target.id === 'profile-export' && exported) exportCountry(current, exported);
     else if (target.dataset.tab) { ui.tab = target.dataset.tab; draw(); focusTab(); }
     else if (target.dataset.plot) { plotChoice.set(target.dataset.block, target.dataset.plot); draw(); }
     else if (target.id === 'pf-surveys-toggle') {
@@ -139,6 +142,7 @@ export function createProfile(root, { onClose }) {
   function draw() {
     const { iso3, data, indicators, status } = current;
     const name = data.countries[iso3] || iso3;
+    exported = null;
     if (status) {
       root.setAttribute('aria-busy', String(status === 'loading'));
       root.innerHTML = headerHtml(iso3, name, status === 'loading'
@@ -164,9 +168,10 @@ export function createProfile(root, { onClose }) {
     if (!choices.some((c) => c.value === ui.survey)) ui.survey = choices[0]?.value ?? null;
     const shown = choices.find((c) => c.value === ui.survey)?.surveys ?? [];
     const combine = ui.survey?.startsWith('year:') ?? false;
+    exported = exportChoice(iso3, ui.survey, shown, surveys);
 
     root.innerHTML = `
-      ${headerHtml(iso3, name, subtitle(surveys, values))}
+      ${headerHtml(iso3, name, subtitle(surveys, values), exported)}
       <h3 class="pf-h">Surveys</h3>
       ${surveyList(surveys, values, shown, ui.allSurveys)}
       ${surveyPicker(choices, ui.survey)}
@@ -184,7 +189,7 @@ export function createProfile(root, { onClose }) {
 
 // --- header, banner, survey cards ---------------------------------------------------------
 
-function headerHtml(iso3, name, sub) {
+function headerHtml(iso3, name, sub, exported = null) {
   return `
     <div class="pf-head">
       <div>
@@ -193,10 +198,18 @@ function headerHtml(iso3, name, sub) {
         <p class="pf-sub">${esc(sub)}</p>
       </div>
       <div class="pf-actions">
-        <button type="button" class="btn btn-small" id="profile-copy">Copy link</button>
+        <button type="button" class="btn btn-small" id="profile-copy" aria-label="Copy link">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 9.5l3-3"></path><path d="M7 4.5l1.3-1.3a2.8 2.8 0 0 1 4 4L11 8.5"></path><path d="M9 11.5l-1.3 1.3a2.8 2.8 0 0 1-4-4L5 7.5"></path></svg>
+          <span class="btn-text">Copy link</span>
+        </button>
+        ${exported ? `<button type="button" class="btn btn-small" id="profile-export" aria-label="Export CSV"
+          title="Every result of ${esc(exported.label)}, as published">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5"></path><path d="M4.8 7 8 10.2 11.2 7"></path><path d="M3 12.5h10"></path></svg>
+          <span class="btn-text">Export CSV</span>
+        </button>` : ''}
         <button type="button" class="btn btn-small" id="profile-close" aria-label="Close the ${esc(name)} profile">
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1 1 11" stroke="currentColor" stroke-width="1.6"></path></svg>
-          Close
+          <span class="btn-text">Close</span>
         </button>
       </div>
     </div>`;
@@ -227,6 +240,8 @@ function reportLink(url, label = 'Report') {
  * data (most recent DHS, MICS later), always visible, and the most recent SMART surveys in the places left
  * (4 SMART when the country has no DHS and no MICS); the other SMART surveys come with "Show all N surveys".
  * The cards of the SMART surveys whose results are shown below carry "Shown below".
+ * Every card is always in the page; the folding is done in CSS (.is-folded), so that phones (< 640 px) show all
+ * the cards in one row swiped sideways, with no "Show all" button (owner's decision, 22 Nov 2026).
  */
 function surveyList(surveys, values, shown, unfolded) {
   const shownIds = new Set(shown.map((s) => s.id));
@@ -234,17 +249,17 @@ function surveyList(surveys, values, shown, unfolded) {
   const smartSlots = ROW_CARDS - others.length;
   // small screens, folded: two cards, the other sources keeping their place, but always the most recent SMART
   const narrowSlots = Math.max(2 - others.length, 1);
-  const smart = surveys.filter((s) => s.source === 'SMART')
-    .map((s, i) => smartRow(s, values, shownIds.has(s.id), i >= narrowSlots));
+  const smart = surveys.filter((s) => s.source === 'SMART').map((s, i) => smartRow(s, values, shownIds.has(s.id),
+    // folded: pf-srv-more = hidden on wide screens, pf-srv-wide = hidden from 640 to 899 px too
+    [i >= smartSlots ? 'pf-srv-more' : '', i >= narrowSlots ? 'pf-srv-wide' : ''].filter(Boolean).join(' ')));
   const total = smart.length + others.length;
   const folded = smart.length > smartSlots;
-  const visible = folded && !unfolded ? [...smart.slice(0, smartSlots), ...others] : [...smart, ...others];
   const toggle = folded ? `
     <button type="button" class="btn btn-small pf-srv-toggle" id="pf-surveys-toggle" aria-expanded="${unfolded}" aria-controls="pf-surveys">
       ${unfolded ? 'Show fewer surveys' : `Show all ${total} surveys`}
     </button>` : '';
-  // small screens: the folded list hides the SMART cards marked pf-srv-wide (CSS .is-folded)
-  return `<ul class="pf-surveys${folded && !unfolded ? ' is-folded' : ''}" id="pf-surveys">${visible.join('')}</ul>${toggle}`;
+  // tabindex: the list scrolls sideways on phones, so it must be reachable with the keyboard
+  return `<ul class="pf-surveys${folded && !unfolded ? ' is-folded' : ''}" id="pf-surveys" tabindex="0" aria-label="Surveys">${[...smart, ...others].join('')}</ul>${toggle}`;
 }
 
 /** The most recent survey of each source other than SMART (surveys are sorted most recent first). */
@@ -252,7 +267,7 @@ function latestOthers(surveys) {
   return OTHER_SOURCES.map((src) => surveys.find((s) => s.source === src)).filter(Boolean);
 }
 
-function smartRow(s, values, isShown, wideOnly) {
+function smartRow(s, values, isShown, foldClass) {
   const period = formatPeriod(s.start_date, s.end_date);
   const own = values.filter((v) => v.survey === s.id);
   const others = populations(own).filter((p) => p !== GENERAL).map((p) => {
@@ -262,7 +277,7 @@ function smartRow(s, values, isShown, wideOnly) {
     return `${esc(p)}${isRapid(group) ? ' (Rapid SMART component)' : ''}${where ? `: ${esc(where)}` : ''}`;
   });
   return `
-    <li class="pf-card pf-srv${isShown ? ' is-shown' : ''}${wideOnly ? ' pf-srv-wide' : ''}">
+    <li class="pf-card pf-srv${isShown ? ' is-shown' : ''}${foldClass ? ` ${foldClass}` : ''}">
       <div class="pf-srv-main">
         <div class="pf-card-top">${badge('SMART')}<strong>${s.survey_year ?? ''}</strong>${isShown ? '<span class="pf-tag pf-shown">Shown below</span>' : ''}</div>
         <h4>${esc(s.title || s.id)}</h4>
@@ -641,9 +656,60 @@ async function copyLink(button) {
   const url = window.location.href;
   try {
     await navigator.clipboard.writeText(url);
-    button.textContent = 'Link copied';
+    setButtonText(button, 'Link copied');
   } catch {
     window.prompt('Copy this link:', url);   // older browsers / no clipboard permission
   }
-  setTimeout(() => { button.textContent = 'Copy link'; }, 2000);
+  setTimeout(() => setButtonText(button, 'Copy link'), 2000);
+}
+
+/** Copy link: the visible text (hidden on phones, where only the icon shows) and the accessible name. */
+function setButtonText(button, text) {
+  button.querySelector('.btn-text').textContent = text;
+  button.setAttribute('aria-label', text);
+}
+
+// --- Export CSV (owner's request, 8 Dec 2026) ---------------------------------------------------
+
+/**
+ * What Export CSV saves: the SMART surveys chosen in "SMART results from" (one survey, the surveys of a year,
+ * or all of them); for a country without SMART survey, its most recent DHS. The DHS shown under the SMART
+ * results is not included (the button follows the chosen survey).
+ */
+function exportChoice(iso3, choice, shown, surveys) {
+  if (shown.length) {
+    const key = shown.length === 1 ? shown[0].id
+      : choice?.startsWith('year:') ? `${choice.slice(5)}-smart` : 'all-smart';
+    const label = shown.length === 1 ? (shown[0].title || shown[0].id) : `${shown.length} SMART surveys`;
+    return { surveys: shown, label, file: `gnc-results-${iso3}-${key}-${today()}.csv` };
+  }
+  const dhs = surveys.find((s) => s.source === 'DHS');
+  if (!dhs) return null;
+  return { surveys: [dhs], label: dhs.title || dhs.id, file: `gnc-results-${iso3}-${dhs.id}-${today()}.csv` };
+}
+
+/**
+ * Every value of the chosen surveys: all indicator groups, areas, population and age groups (not only the open tab).
+ * Values as published; the sheet's Review status stays out (rule 11.3.6: "To review" is never shown).
+ */
+function exportCountry({ iso3, data, indicators }, { surveys, file }) {
+  const name = data.countries[iso3] || iso3;
+  const order = new Map(surveys.map((s, i) => [s.id, i]));
+  const rows = data.values
+    .filter((v) => v.iso3 === iso3 && order.has(v.survey))
+    .sort((a, b) => order.get(a.survey) - order.get(b.survey));
+  const header = ['Country', 'Country ISO3', 'Source', 'Survey ID', 'Survey title', 'Survey year', 'Population group',
+    'Age group', 'Area', 'Area level', 'Parent area', 'Indicator', 'Indicator label', 'Value', 'Unit', 'CI lower',
+    'CI upper', 'n', 'N', 'Phase', 'Phase source', 'Definition', 'Report link', 'Review'];
+  const bySurvey = new Map(surveys.map((s) => [s.id, s]));
+  const lines = [header, ...rows.map((v) => {
+    const s = bySurvey.get(v.survey);
+    const ind = indicators.get(v.indicator);
+    const phase = ind ? phaseOf(ind, v.value) : null;
+    return [name, iso3, v.source, v.survey, s.title, s.survey_year, v.population, v.age_group, v.area, v.area_level,
+      v.parent_area, v.indicator, ind?.label ?? v.indicator, v.value, ind?.unit ?? '',
+      v.ci_lower, v.ci_upper, v.n, v.sample, phase?.label ?? '', phase ? ind.phases.source : '',
+      ind?.definition?.[v.source] ?? '', s.report_url, 'As published'];
+  })];
+  downloadCsv(lines, file);
 }
