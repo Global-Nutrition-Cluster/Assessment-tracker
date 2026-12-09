@@ -336,7 +336,7 @@ body { font-size: 14px; }
 }
 .chip button:hover { background: var(--border-row); }
 .row-toggle {
-  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; border: 0; background: none;
   font: inherit; color: inherit; cursor: pointer; text-align: left;
 }
 .row-toggle .caret {

@@ -109,6 +109,7 @@
   display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
   font: inherit; font-weight: 700; color: var(--text);
 }
+.rank-country { min-height: 24px; }   /* WCAG 2.2 target size (was 19 px) */
 .rank-country:hover { color: var(--link); text-decoration: underline; }
 .rank-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); }
 .rank-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-title); font-size: 15px; font-weight: 700; }
