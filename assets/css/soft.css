@@ -98,10 +98,10 @@ body { background: var(--soft-page); }
 /* Indicator selector: a white rounded field, no border; Source toggle: a white pill, active option GNC green */
 .res-controls .sel { border: 0; border-radius: 999px; background-color: #FFFFFF; padding-left: 16px; height: 38px; }
 /* The indicator selector stands out (owner's choice, 13 Nov 2026): light GNC green with a GNC green outline
-   (the one outline of the soft look); the definitions beside it in smaller italics */
+   (the one outline of the soft look); the definitions beside it in smaller upright text */
 #indicator-select.sel { background-color: #EEF6DC; box-shadow: inset 0 0 0 2px var(--gnc-green); font-weight: 600; color: #1F2421; }
 #indicator-select.sel:hover { background-color: #E5F1CB; }
-.res-definition { font-style: italic; font-size: 12px; line-height: 17px; }
+.res-definition { font-size: 13px; line-height: 18px; }
 .segmented { border: 0; border-radius: 999px; background: #FFFFFF; padding: 4px; gap: 2px; overflow: visible; }
 .segmented button { border-radius: 999px; background: none; height: 30px; padding: 0 14px; }
 .segmented button + button { border-left: 0; }
