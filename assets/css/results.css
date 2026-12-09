@@ -18,7 +18,7 @@
 /* ---------- Source badge (SMART / DHS / MICS) ---------- */
 .src {
   display: inline-block; padding: 0 5px; border: 1px solid var(--gnc-slate); border-radius: 3px;
-  font-family: var(--font-title); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; line-height: 15px;
+  font-family: var(--font-title); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; line-height: 16px;
   color: var(--gnc-slate);
 }
 
@@ -112,14 +112,14 @@
 .rank-country:hover { color: var(--link); text-decoration: underline; }
 .rank-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); }
 .rank-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-title); font-size: 15px; font-weight: 700; }
-.rank-value .rank-unit { font-family: var(--font-body); font-size: 11px; font-weight: 400; }
+.rank-value .rank-unit { font-family: var(--font-body); font-size: 12px; font-weight: 400; }
 .rank-group th {
   position: static; padding: 7px 6px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; color: var(--gnc-slate); background: var(--surface-hover);
 }
 .rev {
   display: inline-block; padding: 0 6px; border: 1px dashed #8A938D; border-radius: 3px;
-  font-size: 11px; line-height: 17px; color: #4A544E; white-space: nowrap;
+  font-size: 12px; line-height: 17px; color: #4A544E; white-space: nowrap;
 }
 /* Phones: each row becomes a card (country · source · level, value and phase, definition, CI · review),
    so nothing is cut off and the list never scrolls sideways. The whole card opens the country profile. */
@@ -196,7 +196,7 @@
 .pf-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; }
 .pf-tag {
   display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--surface-alt);
-  font-size: 11px; line-height: 17px; color: var(--text-secondary); white-space: nowrap;
+  font-size: 12px; line-height: 17px; color: var(--text-secondary); white-space: nowrap;
 }
 
 /* Tabs */
@@ -232,7 +232,7 @@
 .dp-row.is-child .dp-label { padding-left: 20px; }
 .pf-level {
   flex: none; padding: 0 5px; border-radius: 3px; background: var(--surface-alt);
-  font-size: 10px; font-weight: 600; line-height: 16px; color: var(--text-secondary); white-space: nowrap;
+  font-size: 12px; font-weight: 600; line-height: 16px; color: var(--text-secondary); white-space: nowrap;
 }
 .is-national .pf-level { background: #FFFFFF; }
 .dp-track { position: relative; align-self: stretch; border-left: 1px solid var(--border-input); }
@@ -248,7 +248,7 @@
 .dp-dot.dp-neutral { background: var(--cont-3); }
 .dp-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dp-n { font-size: 12px; color: var(--text-muted); text-align: right; }
-.dp-axis { min-height: 22px; border-top: 1px solid var(--border-input); font-size: 11px; color: var(--text-muted); }
+.dp-axis { min-height: 22px; border-top: 1px solid var(--border-input); font-size: 12px; color: var(--text-muted); }
 .dp-ticks { position: relative; align-self: stretch; }
 .dp-ticks span { position: absolute; top: 4px; transform: translateX(-50%); }
 @media (max-width: 899px) {
@@ -272,7 +272,7 @@
 .pf-table .tbl tbody th { font-weight: 600; white-space: nowrap; }
 .pf-table .tbl tr.is-national { background: var(--surface-alt); }
 .pf-table .tbl tr.is-child th { padding-left: 20px; }
-.pf-table .sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.pf-table .sub { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
 .pf-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-weight: 700; }
 .pf-table .pf-note { margin-top: 6px; }
 
