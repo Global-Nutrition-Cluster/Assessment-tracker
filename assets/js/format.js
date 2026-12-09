@@ -32,3 +32,8 @@ export function validationLabel(survey) {
 export function shortCountry(name) {
   return name === 'Democratic Republic of the Congo' ? 'DR Congo' : (name || '');
 }
+
+/** False on touch screens (no hover): the map captions then say "Tap" instead of "Hover". */
+export function canHover() {
+  return !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+}

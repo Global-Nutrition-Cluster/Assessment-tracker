@@ -6,7 +6,7 @@
 //   - dotted = survey older than 3 years (rule 11.3.5).
 // Hovering shows the figure next to the cursor; clicking a country with results opens its profile.
 
-import { escapeHtml, shortCountry } from '../format.js';
+import { escapeHtml, shortCountry, canHover } from '../format.js';
 import {
   phaseOf, phaseLegend, phasePill, formatValue, formatCi, isOlderThan3Years,
 } from './figures.js';
@@ -26,7 +26,9 @@ export async function createResultsMap(root, { onCountry }) {
       <h2 id="map-title"></h2>
       <span class="card-note map-scope"></span>
     </div>
-    <p class="card-note map-caption">Hover a country for its figure and source. Click it to open the country profile.</p>
+    <p class="card-note map-caption">${canHover()
+    ? 'Hover a country for its figure and source. Click it to open the country profile.'
+    : 'Tap a country to open its country profile.'}</p>
     <div class="map-box">
       <div class="map" role="region" aria-label="Map of the latest national figure per country"></div>
       <div class="map-info map-tip res-tip" aria-hidden="true" hidden></div>
