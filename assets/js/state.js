@@ -5,6 +5,8 @@
 // Old parameters (map, year, region, type, funding, survey) are ignored and dropped on load.
 // Values equal to the defaults are left out of the URL to keep links short.
 
+import { syncParentUrl } from './embed.js';
+
 const CURRENT_YEAR = String(new Date().getFullYear());
 
 export const DEFAULTS = Object.freeze({
@@ -34,4 +36,5 @@ export function writeState(state) {
   const query = params.toString();
   const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
   window.history.replaceState(null, '', url);
+  syncParentUrl();   // embedded: the GNC page shows the same view in its address bar
 }

@@ -2,6 +2,8 @@
 // Example (home page): ?indicator=STUNT&source=dhs&hnrp=1#country=MLI
 // Values equal to the defaults are left out of the URL to keep links short.
 
+import { syncParentUrl } from '../embed.js';
+
 export const DEFAULTS = Object.freeze({
   indicator: 'GAM_WHZ',   // an indicator key of data/results/overview.json
   source: 'all',          // 'all' | 'smart' | 'dhs'
@@ -40,4 +42,5 @@ export function writeState(state) {
   const query = params.toString();
   const hash = state.country ? `#country=${state.country}` : '';
   window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${hash}`);
+  syncParentUrl();   // embedded: the GNC page shows the same view in its address bar
 }
