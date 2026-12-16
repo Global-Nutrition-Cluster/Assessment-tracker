@@ -39,7 +39,7 @@ body { background: var(--soft-page); }
 /* Status pills: tinted background, no border, no dot (the word carries the meaning) */
 .st-label {
   border: 0; border-radius: 999px; padding: 1px 9px; gap: 0;
-  font-size: 11px; font-weight: 600; line-height: 16px; color: #1F2421;
+  font-size: 12px; font-weight: 600; line-height: 16px; color: #1F2421;
 }
 .st-label::before { display: none; }
 .st-planned { background: #DCEFF6; }
@@ -84,7 +84,7 @@ body { background: var(--soft-page); }
 .brand img { mix-blend-mode: multiply; }
 /* Pills stay on one line; a long funding label may wrap (no sideways scrolling in the list) */
 .tbl .st-label { white-space: nowrap; }
-.tbl .fund { white-space: normal; border-radius: 10px; }
+.tbl .fund { white-space: nowrap; border-radius: 10px; }   /* one line since the Period column freed some room */
 .tbl td .sub { color: var(--text-muted); }
 .card-note, .kpi-sub, .map-disclaimer, .data-asof { color: var(--text-muted); }
 /* Narrower cell padding so the eight columns fit the half-width card from 1300 px */
@@ -98,10 +98,10 @@ body { background: var(--soft-page); }
 /* Indicator selector: a white rounded field, no border; Source toggle: a white pill, active option GNC green */
 .res-controls .sel { border: 0; border-radius: 999px; background-color: #FFFFFF; padding-left: 16px; height: 38px; }
 /* The indicator selector stands out (owner's choice, 13 Nov 2026): light GNC green with a GNC green outline
-   (the one outline of the soft look); the definitions beside it in smaller italics */
+   (the one outline of the soft look); the definitions beside it in smaller upright text */
 #indicator-select.sel { background-color: #EEF6DC; box-shadow: inset 0 0 0 2px var(--gnc-green); font-weight: 600; color: #1F2421; }
 #indicator-select.sel:hover { background-color: #E5F1CB; }
-.res-definition { font-style: italic; font-size: 12px; line-height: 17px; }
+.res-definition { font-size: 13px; line-height: 18px; }
 .segmented { border: 0; border-radius: 999px; background: #FFFFFF; padding: 4px; gap: 2px; overflow: visible; }
 .segmented button { border-radius: 999px; background: none; height: 30px; padding: 0 14px; }
 .segmented button + button { border-left: 0; }

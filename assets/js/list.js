@@ -16,14 +16,14 @@ const FUNDING_RANK = { unfunded: 0, partial: 1, funded: 2 };
 const COLUMNS = [
   // To fit the half-width card without horizontal scrolling, Admin 1 sits under the country
   // and Validation under the status. Start and End come last (owner's request, Nov 2026).
+  // The report link is an icon beside the country; Start and End share one "Period" column (Dec 2026 design review).
+  // Type is shown only when the list holds more than one assessment type (e.g. once Rapid SMART arrives).
   { key: 'country', label: 'Country', sortable: true },
   { key: 'type', label: 'Type', sortable: true },
   { key: 'status', label: 'Status', sortable: true },
   { key: 'lead', label: 'Lead organization' },
   { key: 'funding', label: 'Funding', sortable: true },
-  { key: 'report', label: 'Report' },
-  { key: 'start', label: 'Start', sortable: true },
-  { key: 'end', label: 'End' },
+  { key: 'start', label: 'Period', sortable: true },
 ];
 
 // Value compared when sorting one survey by a column. Missing values go last.
@@ -121,8 +121,10 @@ export function createList(root, { onClearCountry }) {
 
   function draw() {
     const list = groups();
+    const showType = new Set(view.rows.map((s) => s.type_raw)).size > 1;
+    const columns = COLUMNS.filter((c) => c.key !== 'type' || showType);
 
-    head.innerHTML = COLUMNS.map((c) => {
+    head.innerHTML = columns.map((c) => {
       if (!c.sortable) return `<th scope="col"><span class="th">${c.label}</span></th>`;
       const active = view.sortKey === c.key;
       const sort = active ? (view.sortDir === 1 ? 'ascending' : 'descending') : 'none';
@@ -131,8 +133,9 @@ export function createList(root, { onClearCountry }) {
     }).join('');
 
     body.innerHTML = list.length
-      ? list.map((g) => (g.surveys.length === 1 ? surveyRow(g.surveys[0], false) : groupRows(g, view.expanded.has(g.key)))).join('')
-      : `<tr><td colspan="${COLUMNS.length}" class="empty">No survey matches the current selection.</td></tr>`;
+      ? list.map((g) => (g.surveys.length === 1 ? surveyRow(g.surveys[0], false, showType)
+        : groupRows(g, view.expanded.has(g.key), showType))).join('')
+      : `<tr><td colspan="${columns.length}" class="empty">No survey matches the current selection.</td></tr>`;
 
     const surveys = view.rows.length;
     root.querySelector('#list-count').textContent =
@@ -175,7 +178,7 @@ function breakable(value) {
 }
 
 /** Summary row of a country with several surveys + its surveys (hidden unless unfolded). */
-function groupRows(g, open) {
+function groupRows(g, open, showType) {
   const first = g.surveys[0];
   const id = `surveys-${g.key}`;
   const ids = g.surveys.map((_, i) => `${id}-${i + 1}`).join(' ');
@@ -193,35 +196,58 @@ function groupRows(g, open) {
     <td><button type="button" class="row-toggle" data-toggle="${escapeHtml(g.key)}" aria-expanded="${open}" aria-controls="${escapeHtml(ids)}">
       <span class="caret" aria-hidden="true"></span><strong>${escapeHtml(shortCountry(first.country))}</strong></button>
       <span class="sub">${g.surveys.length} surveys</span></td>
-    <td>${escapeHtml(types)}</td>
+    ${showType ? `<td>${escapeHtml(types)}</td>` : ''}
     <td><span class="st-summary">${statuses}</span></td>
     <td>${leads.length === 1 ? breakable(leads[0]) : ''}</td>
     <td>${funding ? `<span class="fund">${funding}</span>` : ''}</td>
-    <td></td><td></td><td></td>
+    <td></td>
   </tr>`;
-  const details = g.surveys.map((s, i) => surveyRow(s, true, g.key, open, `${id}-${i + 1}`)).join('');
+  const details = g.surveys.map((s, i) => surveyRow(s, true, showType, g.key, open, `${id}-${i + 1}`)).join('');
   return summary + details;
 }
 
 /** One survey. `nested` = shown under its country's summary row (the country name is not repeated). */
-function surveyRow(s, nested, parent = '', open = true, id = '') {
+function surveyRow(s, nested, showType, parent = '', open = true, id = '') {
   const status = s.display_status || 'not_planned';
   const funding = fundingLabel(s);
   const validation = validationLabel(s);
   const place = nested
-    ? `<span class="nested-place">${notReported(s.admin1)}</span>`
-    : `<strong>${escapeHtml(shortCountry(s.country))}</strong>${s.admin1 ? `<span class="sub">${escapeHtml(s.admin1)}</span>` : ''}`;
+    ? `<span class="nested-place">${notReported(s.admin1)}</span>${reportLink(s)}`
+    : `<strong>${escapeHtml(shortCountry(s.country))}</strong>${reportLink(s)}${s.admin1 ? `<span class="sub">${escapeHtml(s.admin1)}</span>` : ''}`;
   const attrs = nested ? ` class="sub-row" data-parent="${escapeHtml(parent)}" id="${escapeHtml(id)}"${open ? '' : ' hidden'}` : '';
   return `<tr${attrs}>
     <td>${place}</td>
-    <td>${escapeHtml(s.type_raw)}</td>
+    ${showType ? `<td>${escapeHtml(s.type_raw)}</td>` : ''}
     <td>${statusLabel(status, SHORT_LABELS[status])}${validation && validation !== STATUS_LABELS[status] ? `<span class="sub">${escapeHtml(validation)}</span>` : ''}</td>
     <td>${breakable(s.lead_org)}</td>
     <td>${funding ? `<span class="fund">${funding}</span>` : ''}</td>
-    <td>${s.report_url ? `<a href="${escapeHtml(s.report_url)}" target="_blank" rel="noopener" class="strong">Open<span class="visually-hidden"> report for ${escapeHtml(shortCountry(s.country))}${s.admin1 ? ` ${escapeHtml(s.admin1)}` : ''} (new tab)</span></a>` : ''}</td>
-    <td>${notReported(formatDate(s.start_date))}</td>
-    <td>${notReported(formatDate(s.end_date))}</td>
+    <td>${period(s)}</td>
   </tr>`;
+}
+
+/** Report link as a small icon beside the place name (a 24 px target), or nothing. */
+function reportLink(s) {
+  if (!s.report_url) return '';
+  const where = `${shortCountry(s.country)}${s.admin1 ? ` ${s.admin1}` : ''}`;
+  return ` <a href="${escapeHtml(s.report_url)}" target="_blank" rel="noopener" class="report-link" title="Open the report (new tab)">`
+    + '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9M12 9v5H2V4h5"></path></svg>'
+    + `<span class="visually-hidden">Open report for ${escapeHtml(where)} (new tab)</span></a>`;
+}
+
+/**
+ * Start and end dates in one cell, as entered (both indicative, rule 4.3.8): "26 Feb – 10 Apr 2026",
+ * "from 26 Feb 2026", "until 10 Apr 2026", or empty. No end date is ever made up and nothing is flagged as late.
+ */
+function period(s) {
+  const start = formatDate(s.start_date);
+  const end = formatDate(s.end_date);
+  if (start && end) {
+    const sameYear = s.start_date.slice(0, 4) === s.end_date.slice(0, 4);
+    return `${escapeHtml(sameYear ? start.replace(/ \d{4}$/, '') : start)} – ${escapeHtml(end)}`;
+  }
+  if (start) return `from ${escapeHtml(start)}`;
+  if (end) return `until ${escapeHtml(end)}`;
+  return '';
 }
 
 // --- CSV export (one line per survey) -------------------------------------------

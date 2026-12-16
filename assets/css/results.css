@@ -18,7 +18,7 @@
 /* ---------- Source badge (SMART / DHS / MICS) ---------- */
 .src {
   display: inline-block; padding: 0 5px; border: 1px solid var(--gnc-slate); border-radius: 3px;
-  font-family: var(--font-title); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; line-height: 15px;
+  font-family: var(--font-title); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; line-height: 16px;
   color: var(--gnc-slate);
 }
 
@@ -56,6 +56,21 @@
 .legend-scale-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .legend-scale-row .lbl { margin-right: 4px; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--text); font-weight: 700; }
 .res-legend .legend { font-size: 13px; }
+/* Phase scale: one continuous band, thresholds under the borders between cells */
+.legend-scale { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
+.legend-scale .lbl { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--text); font-weight: 700; }
+.phase-bar, .phase-ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.phase-bar { border-radius: 6px; overflow: hidden; }
+.phase-bar .phase-seg {
+  display: flex; align-items: center; justify-content: center; border-radius: 0; padding: 4px;
+  font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; white-space: normal;
+}
+.phase-ticks { font-size: 12px; color: var(--text-secondary); }
+.phase-ticks span { justify-self: start; transform: translateX(-50%); }
+.res-legend .legend-cases { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 6px 24px; }
+@media (max-width: 639px) {
+  .res-legend .legend-cases { grid-template-columns: minmax(0, 1fr); }
+}
 .swatch.sw-hatch { background: repeating-linear-gradient(45deg, #7A847E 0 2px, #FFFFFF 2px 5px); box-shadow: inset 0 0 0 1px #B9C0BB; }
 .swatch.sw-dots { background: radial-gradient(circle, #FFFFFF 1px, transparent 1.3px) 0 0 / 5px 5px, var(--phase-3); }
 .swatch.sw-hatch-cont { background: repeating-linear-gradient(45deg, #3A7C90 0 2px, #FFFFFF 2px 5px); box-shadow: inset 0 0 0 1px #C5DBE1; }
@@ -94,20 +109,41 @@
   display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
   font: inherit; font-weight: 700; color: var(--text);
 }
+.rank-country { min-height: 24px; }   /* WCAG 2.2 target size (was 19 px) */
 .rank-country:hover { color: var(--link); text-decoration: underline; }
 .rank-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); }
 .rank-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-title); font-size: 15px; font-weight: 700; }
-.rank-value .rank-unit { font-family: var(--font-body); font-size: 11px; font-weight: 400; }
+.rank-value .rank-unit { font-family: var(--font-body); font-size: 12px; font-weight: 400; }
 .rank-group th {
   position: static; padding: 7px 6px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; color: var(--gnc-slate); background: var(--surface-hover);
 }
 .rev {
   display: inline-block; padding: 0 6px; border: 1px dashed #8A938D; border-radius: 3px;
-  font-size: 11px; line-height: 17px; color: #4A544E; white-space: nowrap;
+  font-size: 12px; line-height: 17px; color: #4A544E; white-space: nowrap;
 }
+/* Phones: each row becomes a card (country · source · level, value and phase, definition, CI · review),
+   so nothing is cut off and the list never scrolls sideways. The whole card opens the country profile. */
 @media (max-width: 639px) {
-  .rank-tbl { min-width: 520px; }
+  #rank-card .table-scroll { overflow-x: hidden; }
+  .rank-tbl, .rank-tbl tbody { display: block; width: 100%; }
+  .rank-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rank-tbl tbody tr {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+    margin-bottom: 6px; padding: 10px 12px; border-radius: var(--soft-radius-small, 8px); background: var(--soft-row, var(--surface-alt));
+  }
+  .rank-tbl tbody tr:hover { background: #EEF0EC; }
+  .rank-tbl tbody td { display: block; padding: 0; background: none; border-radius: 0; }
+  .rank-tbl tbody td:first-child, .rank-tbl tbody td.c-value { grid-column: 1 / -1; }
+  .rank-tbl tbody td:empty { display: none; }
+  .rank-tbl .c-ci { font-size: 12px; color: var(--text-secondary); }
+  .rank-tbl .c-ci .ci-value::before { content: "95% CI "; }
+  .rank-tbl .c-review { align-self: center; }
+  .rank-country { font-size: 15px; }
+  .rank-country::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card is the target */
+  .rank-tbl tbody tr.rank-group { display: block; padding: 12px 0 4px; background: none; }
+  .rank-tbl tbody tr.rank-group th { display: block; padding: 0; }
+  .rank-tbl tbody tr:has(td.empty) { display: block; background: none; }
 }
 
 /* ---------- Country profile (CLAUDE.md 11.4.8) ---------- */
@@ -161,7 +197,7 @@
 .pf-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; }
 .pf-tag {
   display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--surface-alt);
-  font-size: 11px; line-height: 17px; color: var(--text-secondary); white-space: nowrap;
+  font-size: 12px; line-height: 17px; color: var(--text-secondary); white-space: nowrap;
 }
 
 /* Tabs */
@@ -197,7 +233,7 @@
 .dp-row.is-child .dp-label { padding-left: 20px; }
 .pf-level {
   flex: none; padding: 0 5px; border-radius: 3px; background: var(--surface-alt);
-  font-size: 10px; font-weight: 600; line-height: 16px; color: var(--text-secondary); white-space: nowrap;
+  font-size: 12px; font-weight: 600; line-height: 16px; color: var(--text-secondary); white-space: nowrap;
 }
 .is-national .pf-level { background: #FFFFFF; }
 .dp-track { position: relative; align-self: stretch; border-left: 1px solid var(--border-input); }
@@ -213,7 +249,7 @@
 .dp-dot.dp-neutral { background: var(--cont-3); }
 .dp-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dp-n { font-size: 12px; color: var(--text-muted); text-align: right; }
-.dp-axis { min-height: 22px; border-top: 1px solid var(--border-input); font-size: 11px; color: var(--text-muted); }
+.dp-axis { min-height: 22px; border-top: 1px solid var(--border-input); font-size: 12px; color: var(--text-muted); }
 .dp-ticks { position: relative; align-self: stretch; }
 .dp-ticks span { position: absolute; top: 4px; transform: translateX(-50%); }
 @media (max-width: 899px) {
@@ -237,7 +273,7 @@
 .pf-table .tbl tbody th { font-weight: 600; white-space: nowrap; }
 .pf-table .tbl tr.is-national { background: var(--surface-alt); }
 .pf-table .tbl tr.is-child th { padding-left: 20px; }
-.pf-table .sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.pf-table .sub { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
 .pf-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-weight: 700; }
 .pf-table .pf-note { margin-top: 6px; }
 

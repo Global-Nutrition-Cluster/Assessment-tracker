@@ -140,7 +140,7 @@ button, select, input { font-family: inherit; }
 .map-caption { margin: 0; }
 .map-box { position: relative; border-radius: var(--radius-input); overflow: hidden; background: var(--map-water); }
 .map { height: 520px; background: var(--map-water); font-family: var(--font-body); }
-.map .leaflet-control-attribution { font-size: 11px; background: rgba(255, 255, 255, 0.8); }
+.map .leaflet-control-attribution { font-size: 12px; background: rgba(255, 255, 255, 0.8); }
 .map .leaflet-control-zoom a { color: var(--text); }
 .map-tip { font-family: var(--font-body); font-size: 13px; line-height: 1.4; color: var(--text); }
 .map-info {
@@ -258,13 +258,13 @@ body { font-size: 14px; }
 .map-legend { font-size: 13px; gap: 8px 24px; }
 .legend { gap: 6px 14px; }
 
-.map-disclaimer { font-size: 11px; }
+.map-disclaimer { font-size: 12px; }
 
 .tbl { min-width: 720px; font-size: 13px; }
 .tbl th button { padding: 7px 8px; }
 .tbl th .th { padding: 7px 8px; }
 .tbl td { padding: 6px 8px; }
-.fund { font-size: 11px; padding: 0 6px; }
+.fund { font-size: 12px; padding: 0 6px; }
 
 .site-footer .wrap { padding-top: 14px; padding-bottom: 14px; font-size: 13px; }
 
@@ -306,7 +306,7 @@ body { font-size: 14px; }
 .st-label {
   display: inline-flex; align-items: center; gap: 5px; padding: 0 6px; border-radius: 3px;
   background: #FFFFFF; border: 1px solid #D5DAD3; white-space: nowrap;
-  font-size: 11px; font-weight: 600; line-height: 16px; color: #2B312D;
+  font-size: 12px; font-weight: 600; line-height: 16px; color: #2B312D;
 }
 .st-label::before {
   content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--st-colour, #A9AFA8);
@@ -336,7 +336,7 @@ body { font-size: 14px; }
 }
 .chip button:hover { background: var(--border-row); }
 .row-toggle {
-  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; border: 0; background: none;
   font: inherit; color: inherit; cursor: pointer; text-align: left;
 }
 .row-toggle .caret {
@@ -348,5 +348,7 @@ body { font-size: 14px; }
 .tbl-grouped .sub-row td:first-child { padding-left: 26px; }
 .tbl-grouped .sub-row[hidden] { display: none; }
 .nested-place { color: var(--text-secondary); }
+.report-link { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px 0 -4px 2px; vertical-align: middle; color: var(--link); border-radius: 4px; }
+.report-link:hover { color: var(--link-hover); background: var(--surface-hover); }
 .tbl .st-label { white-space: normal; align-items: baseline; }
 .tbl .st-label::before { align-self: center; }   /* long labels wrap so the table keeps its width */

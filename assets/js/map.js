@@ -6,12 +6,14 @@
 //   - Click: the survey list is filtered to that country (click it again, or the sea, to clear).
 //     On touch screens a tap does both: it shows the box and filters the list.
 
-import { shortCountry, escapeHtml } from './format.js';
+import { shortCountry, escapeHtml, canHover } from './format.js';
 import { statusLabel, countByStatus, SUMMARY_ORDER, SHORT_LABELS } from './status-label.js';
 
 const AFRICA_VIEW = [[-35, -19], [38, 56]]; // Africa and Yemen, as in the mockup
 
-const CAPTION = 'Countries with at least one SMART survey this year. Hover a country for its surveys by status; click it to show only its surveys in the list.';
+const CAPTION = canHover()
+  ? 'Countries with at least one SMART survey this year. Hover a country for its surveys by status; click it to show only its surveys in the list.'
+  : 'Countries with at least one SMART survey this year. Tap a country for its surveys by status and to show only its surveys in the list.';
 
 const UN_DISCLAIMER = 'The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations.';
 

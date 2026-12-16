@@ -6,7 +6,7 @@
 //   - dotted = survey older than 3 years (rule 11.3.5).
 // Hovering shows the figure next to the cursor; clicking a country with results opens its profile.
 
-import { escapeHtml, shortCountry } from '../format.js';
+import { escapeHtml, shortCountry, canHover } from '../format.js';
 import {
   phaseOf, phaseLegend, phasePill, formatValue, formatCi, isOlderThan3Years,
 } from './figures.js';
@@ -26,7 +26,9 @@ export async function createResultsMap(root, { onCountry }) {
       <h2 id="map-title"></h2>
       <span class="card-note map-scope"></span>
     </div>
-    <p class="card-note map-caption">Hover a country for its figure and source. Click it to open the country profile.</p>
+    <p class="card-note map-caption">${canHover()
+    ? 'Hover a country for its figure and source. Click it to open the country profile.'
+    : 'Tap a country to open its country profile.'}</p>
     <div class="map-box">
       <div class="map" role="region" aria-label="Map of the latest national figure per country"></div>
       <div class="map-info map-tip res-tip" aria-hidden="true" hidden></div>
@@ -39,7 +41,7 @@ export async function createResultsMap(root, { onCountry }) {
   const IPC_COLORS = ['--phase-1', '--phase-2', '--phase-3', '--phase-4', '--phase-5'].map(token);   // "Phase palette" = IPC
   const STEP_COLORS = ['--cont-1', '--cont-2', '--cont-3', '--cont-4', '--cont-5'].map(token);
   const COLORS = {
-    noSurvey: '#E8EAE6', noData: '#C2C6C0', border: '#FFFFFF', hover: token('--text'),
+    noSurvey: '#E8EAE6', noData: '#9AA39D',   // two greys far enough apart to tell "no data" from "no survey" border: '#FFFFFF', hover: token('--text'),
     data: token('--gnc-green'),   // indicators without phases: one colour where there is a national figure
     // HNRP switch on: countries outside the HNRP list in white with a grey border, so they stay visible as land
     // (a near-white fill with white borders melted into the sea, #F4F8FA)
@@ -214,17 +216,35 @@ export async function createResultsMap(root, { onCountry }) {
   function legendHtml() {
     let scale;
     if (view.indicator.phases) {
-      scale = `<span class="lbl">Phases · ${escapeHtml(view.indicator.phases.source)}</span>${phaseLegend(view.indicator)
-        .map((p) => `<span class="sev ${p.cls}">${escapeHtml(p.text)}</span>`).join('')}`;
+      // One continuous band, as on IPC scales: phase names in the band, thresholds between the cells
+      const { labels, thresholds, source } = view.indicator.phases;
+      const steps = phaseLegend(view.indicator);
+      return `
+      <div class="legend-scale">
+        <span class="lbl">Phases · ${escapeHtml(source)}</span>
+        <div class="phase-bar" style="--n:${steps.length}">${steps.map((p, i) => {
+          const range = p.text.slice(String(labels[i]).length).trim();
+          return `<span class="sev phase-seg ${p.cls}" title="${escapeHtml(p.text)}">${escapeHtml(labels[i])}<span class="visually-hidden"> ${escapeHtml(range)}</span></span>`;
+        }).join('')}</div>
+        <div class="phase-ticks" style="--n:${steps.length}" aria-hidden="true">${thresholds
+          .map((t, i) => `<span style="grid-column:${i + 2}">${escapeHtml(String(t))}</span>`).join('')}</div>
+      </div>
+      ${specialCases()}`;
     } else {
       // No phases: one colour, no scale (the values are in the list and the hover box)
       scale = `<span class="lbl">No phases for this indicator</span>
         <span class="legend-item"><span class="swatch" style="background:${COLORS.data}"></span>National figure available</span>`;
     }
-    const kind = swatchKind();
     return `
       <div class="legend-scale-row">${scale}</div>
-      <ul class="legend">
+      ${specialCases()}`;
+  }
+
+  // Hatching, no data, dots, no survey (and HNRP): a 2 × 2 grid under the scale
+  function specialCases() {
+    const kind = swatchKind();
+    return `
+      <ul class="legend legend-cases">
         <li><span class="swatch sw-hatch ${kind ? `sw-hatch-${kind}` : ''}"></span>Subnational data only</li>
         <li><span class="swatch" style="background:${COLORS.noData}"></span>No data for this indicator</li>
         <li><span class="swatch sw-dots ${kind ? `sw-dots-${kind}` : ''}"></span>Dotted: survey older than 3 years</li>
