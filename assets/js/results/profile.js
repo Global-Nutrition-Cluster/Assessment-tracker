@@ -21,6 +21,7 @@ import { escapeHtml } from '../format.js';
 import { phaseOf, phasePill, formatValue, formatCi } from './figures.js';
 import { flagImg } from './flags.js';
 import { downloadCsv, today } from './csv.js';
+import { shareUrl } from '../embed.js';
 
 const TABS = [
   { key: 'acute', label: 'Acute malnutrition', groups: ['Acute malnutrition', 'Overweight'] },
@@ -653,7 +654,7 @@ function moreIndicators(surveys, values, indicators) {
 
 
 async function copyLink(button) {
-  const url = window.location.href;
+  const url = shareUrl();   // embedded: the GNC website page, never github.io
   try {
     await navigator.clipboard.writeText(url);
     setButtonText(button, 'Link copied');

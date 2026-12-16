@@ -39,6 +39,7 @@ A public, static web dashboard for the Global Nutrition Cluster (GNC). It shows 
 │   ├── js/state.js             # KPI status + map country <-> URL query string
 │   ├── js/status-label.js      # status labels as tinted pills (KPI tiles, map hover, list)
 │   ├── js/format.js            # shared helpers: escapeHtml, dates, funding labels, short country names
+│   ├── js/embed.js             # embed mode in the GNC website page: height, scroll, shared links (section 12)
 │   ├── js/kpis.js
 │   ├── js/map.js
 │   ├── js/list.js
@@ -299,3 +300,19 @@ The page never needs a year: for each country and indicator it shows the most re
 ### 11.6 Open questions (Results)
 
 - None for now (Report link column, "As published" badge and map source answered on 11 Nov 2026).
+
+## 12. Embed mode: the tracker in the GNC website (Dec 2026)
+
+**Public address of the tracker = https://www.nutritioncluster.net/gnc-assessment-tracker** (owner's decision, 16 Dec 2026). The Drupal page shows the tracker in an iframe; github.io only hosts it. Shared links point to the GNC page, never to github.io. Visits to github.io are **not** redirected (owner's decision): opened directly, the tracker stays exactly as described in sections 5 and 11.
+
+- **Drupal page:** the Body of the page, in Full HTML, is the file `drupal/tracker-embed-page.html` kept in the owner's local "Assessment tracker" folder (outside this repository): hero, three cards, the iframe, "About the data", and a short script. The site's Content-Security-Policy lists `global-nutrition-cluster.github.io` in `frame-src` since 16 Dec 2026. The iframe is wider than the site's text column (up to 1440 px) so the map and the list sit side by side; fixed heights (1140 / 1830 / 2340 px) are a fallback when the script is removed by the editor.
+- **Detection:** the tracker is embedded when it runs in an iframe (`window.self !== window.top`). An inline script in the `<head>` of both pages adds the class `is-embed` to `<html>` before drawing and loads Roboto and Bebas Neue; `assets/js/embed.js` does the rest. Outside an iframe nothing changes.
+- **Look (`soft.css`, "Embed mode" block):** elements with the class `embed-hide` are hidden: the logo block of the header (the page has the GNC logo and the product name), the nutritioncluster.net line of the Results footer, the whole Planning footer (its sentence is in "About the data" of the Drupal page). The tabs Results / Planning view stay, aligned left. Fonts of the GNC website: **Roboto** for the text (`--font-body`), **Bebas Neue** for the view title (`.page-title h1`) only; card titles, KPI numbers and values keep `--font-title` (Bebas Neue is too narrow for long indicator names). The Results footer stays (sources and "Data updated <date>").
+- **Messages to the GNC page** (`postMessage`; the page script accepts them from github.io only):
+  - `gnc-tracker:height` — the page height, sent whenever it changes (ResizeObserver on `<body>`), so the iframe never scrolls inside. Never use `vh` units or a `min-height` on `body`: the height would grow with the iframe.
+  - `gnc-tracker:scroll` — opening a country profile scrolls the GNC page (`scrollToElement` instead of `scrollIntoView`).
+  - `gnc-tracker:url` — after each `writeState`, the view as the GNC page shows it: `?view=planning` on the Planning view, then the page's own state (`?status=…&country=…`, `?indicator=…&source=…&hnrp=1#country=MLI`); the GNC page writes it in its address bar.
+- **Copy link** (country profile) copies `shareUrl()`: the GNC page address with the view when embedded, the page address otherwise.
+- **Links into the tracker:** the GNC page passes its own parameters and hash to the iframe (`embed=1` added, `view` removed; `?view=planning` opens `planning.html`).
+- `<link rel="canonical">` on both pages points to the GNC page (`?view=planning` for the Planning view).
+
